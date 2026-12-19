@@ -2,6 +2,7 @@ import logging
 from pathlib import Path
 
 import fitz
+from pymupdf import mupdf
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +46,7 @@ def rbook_guidance_unbox_one_row_tables(path: Path) -> None:
 
     # pass 1: find every target before changing anything
     targets: list[tuple[int, fitz.Rect]] = []
-    for page_number, page in enumerate(doc):
+    for page_number, page in enumerate(doc.pages()):
         for box in _one_row_tables(page):
             targets.append((page_number, box))
 
@@ -70,9 +71,9 @@ def rbook_guidance_unbox_one_row_tables(path: Path) -> None:
         page = doc[page_number]
         page.add_redact_annot(box + margin)
         page.apply_redactions(
-            images=fitz.PDF_REDACT_IMAGE_NONE,
-            graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
-            text=fitz.PDF_REDACT_TEXT_NONE,
+            images=mupdf.PDF_REDACT_IMAGE_NONE,
+            graphics=mupdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
+            text=mupdf.PDF_REDACT_TEXT_NONE,
         )
         logger.debug("unboxed one-row table on page [%d]", page_number + 1)
 
