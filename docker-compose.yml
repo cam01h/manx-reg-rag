@@ -19,7 +19,7 @@ services:
     environment:
       - QDRANT_URL=http://qdrant:6333
       - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - SEND_TO_LOGFIRE=${SEND_TO_LOGFIRE:-true}
+      - SEND_TO_LOGFIRE=${SEND_TO_LOGFIRE:-false}
       - LOGFIRE_TOKEN=${LOGFIRE_TOKEN}
       - FASTEMBED_CACHE_PATH=/root/.cache/fastembed
     volumes:
@@ -31,6 +31,7 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
