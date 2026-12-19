@@ -1,7 +1,7 @@
 import re
 from collections.abc import Callable
 
-from config import MAX_CHUNK_CHAR
+from core.config import MAX_CHUNK_CHAR
 from extraction_ops.models import (
     ChunkSplitters,
     DefinitionTools,

@@ -7,7 +7,7 @@ from pathlib import Path
 # ==========
 # file paths
 # ==========
-PROJECT_ROOT = Path(__file__).parent
+PROJECT_ROOT = Path(__file__).parent.parent
 # Intermediate
 CHUNKS_DIR = PROJECT_ROOT / "data/processed/chunks/"
 DEFINITIONS_DIR = PROJECT_ROOT / "data/processed/definitions/"

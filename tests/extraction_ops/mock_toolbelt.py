@@ -1,4 +1,4 @@
-from config import PROJECT_ROOT
+from core.config import PROJECT_ROOT
 from extraction_ops.models import (
     ChunkSplitters,
     DefinitionTools,

@@ -7,7 +7,7 @@ from fastembed import SparseTextEmbedding, TextEmbedding
 from qdrant_client import QdrantClient, models
 from tqdm import tqdm
 
-from config import (
+from core.config import (
     CHUNKS_DIR,
     COLLECTION,
     DENSE_MODEL_NAME,

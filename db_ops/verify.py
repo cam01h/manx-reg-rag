@@ -17,7 +17,7 @@ from collections import Counter
 
 from qdrant_client import QdrantClient, models
 
-from config import DENSE_VECTOR_NAME, SPARSE_VECTOR_NAME
+from core.config import DENSE_VECTOR_NAME, SPARSE_VECTOR_NAME
 from core.sectors import SECTORS_FIELD
 from extraction_ops.models import Chunk
 

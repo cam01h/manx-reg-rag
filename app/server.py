@@ -23,7 +23,7 @@ from app.sessions import (
     to_message_history,
 )
 from app.sse import ReadProgress, SearchProgress
-from config import (
+from core.config import (
     setup_logging,
 )
 from core.sectors import SECTOR_LABELS

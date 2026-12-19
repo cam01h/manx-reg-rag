@@ -6,7 +6,7 @@ from pydantic_ai.models.openai import OpenAIResponsesModelSettings
 
 from app.deps import AppDeps
 from app.models import AgentResponse
-from config import MODEL, REASONING_EFFORT, SYSTEM_PROMPT
+from core.config import MODEL, REASONING_EFFORT, SYSTEM_PROMPT
 from db_ops.retrieval import get_chunks_with_definitions
 
 logger = logging.getLogger(__name__)

@@ -11,7 +11,7 @@ from fastembed.rerank.cross_encoder import TextCrossEncoder
 from qdrant_client import QdrantClient
 from tqdm import tqdm
 
-from config import (
+from core.config import (
     COLLECTION,
     DENSE_MODEL_NAME,
     PROJECT_ROOT,

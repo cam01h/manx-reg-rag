@@ -2,7 +2,7 @@ import logging
 
 import logfire
 
-from config import SEND_TO_LOGFIRE, SERVICE_NAME
+from core.config import SEND_TO_LOGFIRE, SERVICE_NAME
 
 
 def configure_logfire() -> None:

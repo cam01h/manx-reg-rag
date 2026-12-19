@@ -4,7 +4,7 @@ import logging
 from dataclasses import asdict
 from pathlib import Path
 
-from config import CHUNKS_DIR, DEFINITIONS_DIR, setup_logging
+from core.config import CHUNKS_DIR, DEFINITIONS_DIR, setup_logging
 from extraction_ops import TOOLBELT_REGISTRY
 from extraction_ops.md_ops import pdf_to_output
 from extraction_ops.pdf_ops import apply_pdf_handlers, get_pdf_from_url

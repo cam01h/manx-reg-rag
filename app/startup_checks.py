@@ -4,7 +4,7 @@ from pathlib import Path
 from pydantic_ai.models import infer_model
 from qdrant_client import QdrantClient
 
-from config import (
+from core.config import (
     CHUNKS_DIR,
     COLLECTION,
     DEFINITIONS_DIR,

@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from playwright.sync_api import BrowserContext, Page
 
-from config import PROJECT_ROOT
+from core.config import PROJECT_ROOT
 from tests.browser.fake_api import FakeApi
 
 WEB_DIR = PROJECT_ROOT / "web"
