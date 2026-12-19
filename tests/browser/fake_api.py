@@ -120,10 +120,10 @@ class FakeApi:
         elif path == "/documents":
             self.fulfill_json(route, self.documents)
         elif path == "/reset":
-            self.resets.append(request.post_data_json)
+            self.resets.append(request.post_data_json or {})
             self.fulfill_json(route, {"status": "ok"})
         elif path == "/query":
-            self.queries.append(request.post_data_json)
+            self.queries.append(request.post_data_json or {})
             if self.hold:
                 self.held = route
             else:
