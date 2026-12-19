@@ -541,8 +541,7 @@ def flatten_appendix_3(text: str) -> str:
             out.append(line)
         elif not in_appendix:
             out.append(line)
-        elif _PLAIN_NOTE.match(line):
-            note = _PLAIN_NOTE.match(line)
+        elif note := _PLAIN_NOTE.match(line):
             fragments = [note.group(2)]
             while i < len(lines) and not _plain_note_end(lines[i]):
                 fragments.append(lines[i])

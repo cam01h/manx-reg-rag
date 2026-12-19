@@ -3,6 +3,7 @@ import re
 from pathlib import Path
 
 import fitz
+from pymupdf import mupdf
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +26,12 @@ _BORDER_MARGIN = 2  # pt - the borders are thin filled rectangles on the box edg
 
 def _note_labels(page: fitz.Page) -> list[fitz.Rect]:
     labels: list[fitz.Rect] = []
-    for block in page.get_text("dict")["blocks"]:
+    text_dict = page.get_text("dict")
+    if not isinstance(text_dict, dict):
+        raise TypeError(
+            f"expected a dict from get_text, got [{type(text_dict).__name__}]"
+        )
+    for block in text_dict["blocks"]:
         for line in block.get("lines", []):
             text = "".join(span["text"] for span in line["spans"]).strip()
             if _NOTE_LABEL.match(text):
@@ -51,7 +57,7 @@ def rule_book_unbox_single_row_note_tables(path: Path) -> None:
 
     # pass 1: find every target before changing anything
     targets: list[tuple[int, fitz.Rect]] = []
-    for page_number, page in enumerate(doc):
+    for page_number, page in enumerate(doc.pages()):
         for box in _single_note_boxes(page):
             targets.append((page_number, box))
 
@@ -77,9 +83,9 @@ def rule_book_unbox_single_row_note_tables(path: Path) -> None:
         page = doc[page_number]
         page.add_redact_annot(box + margin)
         page.apply_redactions(
-            images=fitz.PDF_REDACT_IMAGE_NONE,
-            graphics=fitz.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
-            text=fitz.PDF_REDACT_TEXT_NONE,
+            images=mupdf.PDF_REDACT_IMAGE_NONE,
+            graphics=mupdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
+            text=mupdf.PDF_REDACT_TEXT_NONE,
         )
         logger.debug("unboxed note table on page [%d]", page_number + 1)
 

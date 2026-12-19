@@ -1,8 +1,8 @@
 """Rules the processed jsonl must always follow, whatever the document says.
 
-The golden stats (test_jsonl_stats.py) notice that something changed. These
-tests notice that something is *invalid*, which matters most when a new
-document or a new version of one is added: a typo in a sector name, a chunk
+These tests notice that something is *invalid* (git shows what changed),
+which matters most when a new document or a new version of one is added: a
+typo in a sector name, a chunk
 without a url or a missing definitions file would otherwise only show up as a
 confusing retrieval result.
 
