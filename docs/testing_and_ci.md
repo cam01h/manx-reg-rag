@@ -43,7 +43,7 @@ Things to know:
 
 The workflows are in `.github/workflows/`.
 
-**`ci.yml`** has two jobs that run side by side on fresh Linux machines. `checks` runs `ruff check`, `ruff format --check` and the default `pytest`. `browser` installs Chromium and runs `pytest -m browser`; when it fails, the run page keeps screenshots and Playwright traces of the failures for 14 days (download the `browser-test-results` artifact, and open a trace at <https://trace.playwright.dev> to replay what the page did). It runs:
+**`ci.yml`** has two jobs that run side by side on fresh Linux machines. `checks` runs `ruff check`, `ruff format --check`, `pyright` and the default `pytest`. `browser` installs Chromium and runs `pytest -m browser`; when it fails, the run page keeps screenshots and Playwright traces of the failures for 14 days (download the `browser-test-results` artifact, and open a trace at <https://trace.playwright.dev> to replay what the page did). It runs:
 
 - on every pull request (each push to the PR's branch runs it again)
 - on every push to `main`, which also covers a local merge pushed straight to `main`
