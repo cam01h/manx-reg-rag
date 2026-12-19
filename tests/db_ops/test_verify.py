@@ -6,8 +6,6 @@ from db_ops.utils import build_point_id
 from db_ops.verify import check_config, check_counts, check_indexes
 from tests.db_ops.verify_helpers import (
     DIM,
-    FakeDense,
-    FakeSparse,
     fake_client,
     make_chunk,
     make_chunks,
@@ -53,9 +51,7 @@ def test_a_missing_point_is_reported_with_the_document(client, chunks):
 
 
 def test_extra_points_that_belong_to_no_document_are_reported(client, chunks):
-    client.upsert(
-        COLLECTION, [make_point(make_chunk(99, "Gone Doc"), FakeDense(), FakeSparse())]
-    )
+    client.upsert(COLLECTION, [make_point(make_chunk(99, "Gone Doc"))])
     problems = text(check_counts(client, COLLECTION, chunks))
     assert "has [8] points but the chunk jsonl has [7] chunks" in problems
     assert "[1] points in qdrant belong to no document in the jsonl" in problems
