@@ -21,26 +21,18 @@ DIM = 8
 
 
 class FakeDense:
-    """Gives the same vector for the same text and salt, a different one for a new salt."""
-
-    def __init__(self, salt: str = "a"):
-        self.salt = salt
+    """Gives a fixed vector for each text, so points have something to store."""
 
     def embed(self, texts):
         for text in texts:
-            rng = np.random.default_rng(zlib.crc32(f"{self.salt}{text}".encode()))
+            rng = np.random.default_rng(zlib.crc32(text.encode()))
             yield rng.normal(size=DIM).astype(np.float32)
 
 
 class FakeSparse:
-    def __init__(self, salt: str = "a"):
-        self.salt = salt
-
     def embed(self, texts):
         for text in texts:
-            indices = sorted(
-                {zlib.crc32(f"{self.salt}{w}".encode()) % 1000 for w in text.split()}
-            )
+            indices = sorted({zlib.crc32(w.encode()) % 1000 for w in text.split()})
             yield SimpleNamespace(
                 indices=np.array(indices, dtype=np.int64),
                 values=np.array([1.0 + i % 3 for i in range(len(indices))], np.float32),

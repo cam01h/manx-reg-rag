@@ -37,7 +37,7 @@ jobs:
       - name: Formatting
         run: uv run ruff format --check .
 
-      # the default run skips the live and qdrant tests (see pyproject.toml)
+      # the default run skips the browser tests, which have their own job below (see pyproject.toml)
       - name: Tests
         run: uv run pytest
 
