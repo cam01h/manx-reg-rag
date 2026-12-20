@@ -20,7 +20,7 @@
 
 # Default - small and cheap. Absolutely fine for most questions and what was used in testing.
 # (roughly $0.003-$0.005 per question)
-MODEL = "openai-responses:gpt-6-luna"
+MODEL_CHOICE = "openai-responses:gpt-6-luna"
 
 # Mid-range - stronger reasoning and you will notice an uplift in the reasoning of the output.
 # (roughly $0.02-$0.04 per question)
@@ -38,7 +38,7 @@ MODEL = "openai-responses:gpt-6-luna"
 
 # How long the model thinks before answering: "low", "medium" or "high".
 # Higher gives more thorough answers but is slower and costs more per question.
-REASONING_EFFORT = "medium"
+REASONING_EFFORT_CHOICE = "medium"
 
 # <===Reranker===>
 
@@ -48,7 +48,7 @@ REASONING_EFFORT = "medium"
 # If you are running this on a machine with 8GB or less of RAM, this must be set to False.
 # It should work on 12GB of RAM but it has only been tested on 16GB
 # (your RAM will not have enough space for the embedding model and the reranking model)
-USE_RERANKER = True
+USE_RERANKER_CHOICE = True
 
 # You are welcome to explore core/config.py for other settings.
 # Please note this is not documented however and you will be without guidance.

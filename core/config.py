@@ -4,6 +4,8 @@ import logging.config
 import os
 from pathlib import Path
 
+import user_config
+
 # ==========
 # file paths
 # ==========
@@ -43,21 +45,21 @@ FALLBACK_URL = "https://legislation.gov.im"
 RETRIEVAL_MODE = "hybrid"  # "dense" | "sparse" | "hybrid"
 DENSE_VECTOR_NAME = "dense"
 SPARSE_VECTOR_NAME = "bm25"
-DENSE_MODEL_NAME = "BAAI/bge-large-en-v1.5"  # "BAAI/bge-small-en-v1.5"
+DENSE_MODEL_NAME = "BAAI/bge-large-en-v1.5"  # "BAAI/bge-small-en-v1.5" is small option
 SPARSE_MODEL_NAME = "Qdrant/bm25"
 RERANKING_MODEL_NAME = "jinaai/jina-reranker-v1-turbo-en"
-USE_RERANKER = True
+USE_RERANKER = user_config.USE_RERANKER_CHOICE
 COLLECTION = "manx-reg-rag-db"
 PRE_RERANK_POOL = 50
 FINAL_RETURN_TOP_N = 10
-LEGISLATION_QUOTA_RATIO = 0.5
+LEGISLATION_QUOTA_RATIO = 0.5  # only first search
 PAYLOAD_UPDATE_BATCH_SIZE = 100
 
 # ========
 # Agent
 # ========
-MODEL = "openai-responses:gpt-5.6-luna"
-REASONING_EFFORT = "medium"
+MODEL = user_config.MODEL_CHOICE
+REASONING_EFFORT = user_config.REASONING_EFFORT_CHOICE
 
 SYSTEM_PROMPT = SYSTEM_PROMPT_PATH.read_text(encoding="utf-8").strip()
 
