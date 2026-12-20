@@ -10,7 +10,7 @@ Welcome to Manx-Reg-Rag!
 This is a solo developer, open source project that uses an agentic AI harness
 to give the Isle of Man financial services community a new tool for researching
 AML/CFT legislation and guidance, and a way to get involved in the exciting
-field of AI beyond a boring Copilot plugin.
+field of AI beyond yet another boring Copilot plugin.
 
 The standard disclaimer section:
 
