@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+
+cat <<'EOF'
+
+Welcome to Manx-Reg-Rag!
+
+This is a solo developer, open source project that uses an agentic AI harness
+to give the Isle of Man financial services community a new tool for researching
+AML/CFT legislation and guidance, and a way to get involved in the exciting
+field of AI beyond a boring Copilot plugin.
+
+The standard disclaimer section:
+
+- This is not legal or regulatory advice, and the project is not affiliated
+  with or endorsed by the Isle of Man Financial Services Authority or any 
+  other organisation.
+- RAG reduces the risk of hallucinations but doesn't remove it. Always check
+  the answers, using the citations to find the relevant legislation and
+  guidance.
+- Your questions are sent to OpenAI to be answered. Don't paste in client
+  names or personal data.
+- There is no login. Never expose the app on an open port: exposed ports are
+  found by scanners within minutes, and anyone who finds it can use it and
+  spend your API credit. To publish it online, use a Cloudflare tunnel with
+  Cloudflare Access set up.
+
+Follow the install guidance closely, and only change options and variables you
+fully understand. You are choosing to run this code on your machine knowing the
+risks.
+
+Please make sure you have read the documentation and... Dont forget to update your TRA!
+
+EOF
