@@ -83,7 +83,9 @@ async def check_agent() -> None:
     try:
         infer_model(MODEL)
     except Exception:
-        logger.exception("failed to construct MODEL: check config.py and api key")
+        logger.exception(
+            "failed to construct MODEL: check user_config.py and OPENAI_API_KEY in .env"
+        )
         raise
     logger.info("%s model constructed successfully", MODEL)
 
