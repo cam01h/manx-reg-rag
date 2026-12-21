@@ -91,3 +91,24 @@ echo "This is the longest step. It downloads the AI search models (about 1.5GB)"
 echo "and then builds the database the agent uses to answer questions."
 sleep 2
 bash mrr.sh embed
+
+echo "---Set Up Complete---"
+echo "The installation has been successful and you can now access the app."
+echo "Open your browser and visit http://localhost:8000"
+echo "The launch process can take a few moments so please refresh the page"
+echo "if the app isn't working straight away."
+echo ""
+
+ip_address=$(hostname -I 2>/dev/null | cut -d' ' -f1 || true)
+
+if [ -n "$ip_address" ]; then
+  echo "If you made it accessible on the local network, others on the network"
+  echo "can also use the app at http://$ip_address:8000"
+else
+  echo "If you made it accessible on the local network, others on the network"
+  echo "can also use the app at http://<your IP address>:8000"
+fi
+
+echo "If your network handles its own DNS, please contact the system admin"
+echo "to set a DNS name for the app to use"
+echo "---Installation Complete---"
