@@ -43,7 +43,7 @@ field of AI beyond yet another boring Copilot plugin.
 The standard disclaimer section:
 
 - This is not legal or regulatory advice, and the project is not affiliated
-  with or endorsed by the Isle of Man Financial Services Authority or any 
+  with or endorsed by the Isle of Man Financial Services Authority or any
   other organisation.
 - RAG reduces the risk of hallucinations but doesn't remove it. Always check
   the answers, using the citations to find the relevant legislation and
@@ -59,7 +59,8 @@ Follow the install guidance closely, and only change options and variables you
 fully understand. You are choosing to run this code on your machine knowing the
 risks.
 
-Please make sure you have read the documentation and... Dont forget to update your TRA!
+Please make sure you have read the documentation and...
+Don't forget to update your TRA!
 
 EOF
 
@@ -74,7 +75,7 @@ fi
 read -rp "Have you set up a .env file with a valid OpenAI API key? (y/n) " answer_env
 
 if [ "$answer_env" != "y" ] && [ "$answer_env" != "Y" ]; then
-  echo "Please make sure you have set up a .env file using the file at manx-reg-rag/.env.example"
+  echo "Copy .env.example to .env, add your OpenAI API key, then run this again."
   exit 1
 fi
 
@@ -90,7 +91,7 @@ echo "---Building Document Database---"
 echo "This is the longest step. It downloads the AI search models (about 1.5GB)"
 echo "and then builds the database the agent uses to answer questions."
 sleep 2
-bash mrr.sh embed
+MRR_PYTHON=container bash mrr.sh embed
 
 echo "---Set Up Complete---"
 echo "The installation has been successful and you can now access the app."
@@ -112,3 +113,5 @@ fi
 echo "If your network handles its own DNS, please contact the system admin"
 echo "to set a DNS name for the app to use"
 echo "---Installation Complete---"
+echo "Please enjoy the app and feedback is welcomed at <email>"
+# TODO: add mrr email
