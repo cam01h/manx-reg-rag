@@ -8,7 +8,7 @@ from pydantic_ai import RunContext
 from qdrant_client import QdrantClient, models
 
 from app.deps import AppDeps
-from config import (
+from core.config import (
     COLLECTION,
     DEFINITIONS_DIR,
     DENSE_VECTOR_NAME,

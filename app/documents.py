@@ -3,7 +3,7 @@ import logging
 from qdrant_client import QdrantClient
 
 from app.models import DocumentInfo
-from config import COLLECTION
+from core.config import COLLECTION
 
 logger = logging.getLogger(__name__)
 

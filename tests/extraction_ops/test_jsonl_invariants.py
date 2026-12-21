@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 
-from config import CHUNKS_DIR, DEFINITIONS_DIR
+from core.config import CHUNKS_DIR, DEFINITIONS_DIR
 from core.sectors import SECTOR_LABELS
 from extraction_ops import TOOLBELT_REGISTRY
 

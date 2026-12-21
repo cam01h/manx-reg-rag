@@ -6,7 +6,7 @@ import pytest
 from qdrant_client import QdrantClient, models
 
 from app.startup_checks import check_index_matches_data
-from config import COLLECTION
+from core.config import COLLECTION
 from db_ops.utils import build_point_id
 from tests.db_ops.verify_helpers import DIM, make_chunks, populate
 

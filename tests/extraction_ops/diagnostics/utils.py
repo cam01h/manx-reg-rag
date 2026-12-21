@@ -10,7 +10,7 @@ from typing import Any
 import fitz
 from pydantic import TypeAdapter
 
-from config import EXTRACTION_OPS_TEST_DATA
+from core.config import EXTRACTION_OPS_TEST_DATA
 
 logger = logging.getLogger(__name__)
 

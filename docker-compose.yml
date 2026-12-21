@@ -15,12 +15,12 @@ services:
     restart: unless-stopped
     mem_limit: 10g
     ports:
-      - "127.0.0.1:8000:8000"
+      - "${APP_BIND:-127.0.0.1}:8000:8000"
     environment:
       - QDRANT_URL=http://qdrant:6333
       - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - SEND_TO_LOGFIRE=${SEND_TO_LOGFIRE:-true}
-      - LOGFIRE_TOKEN=${LOGFIRE_TOKEN}
+      - SEND_TO_LOGFIRE=${SEND_TO_LOGFIRE:-false}
+      - LOGFIRE_TOKEN=${LOGFIRE_TOKEN:-}
       - FASTEMBED_CACHE_PATH=/root/.cache/fastembed
     volumes:
       - fastembed_cache:/root/.cache/fastembed
@@ -31,10 +31,11 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
       - app
 

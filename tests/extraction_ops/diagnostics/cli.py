@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import TypeAdapter
 
-from config import setup_logging
+from core.config import setup_logging
 from extraction_ops import TOOLBELT_REGISTRY
 
 from .chunks import Chunks

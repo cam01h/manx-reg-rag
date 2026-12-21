@@ -2,7 +2,7 @@ import logging
 import re
 
 from app.models import Citation, UiCitation
-from config import FALLBACK_URL
+from core.config import FALLBACK_URL
 from db_ops.models import Payload
 
 logger = logging.getLogger(__name__)

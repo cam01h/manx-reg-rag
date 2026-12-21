@@ -1,7 +1,7 @@
 import logging
 import re
 
-from config import MAX_CHUNK_CHAR
+from core.config import MAX_CHUNK_CHAR
 
 logger = logging.getLogger(__name__)
 

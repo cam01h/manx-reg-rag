@@ -8,7 +8,7 @@ from qdrant_client import QdrantClient
 
 from app.documents import load_documents
 from app.startup_checks import run_startup_checks
-from config import (
+from core.config import (
     DENSE_MODEL_NAME,
     QDRANT_URL,
     RERANKING_MODEL_NAME,

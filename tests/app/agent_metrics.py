@@ -16,7 +16,7 @@ from qdrant_client import QdrantClient
 from app.deps import AppDeps
 from app.llm import agent
 from app.models import AgentResponse
-from config import (
+from core.config import (
     DENSE_MODEL_NAME,
     FINAL_RETURN_TOP_N,
     MODEL,

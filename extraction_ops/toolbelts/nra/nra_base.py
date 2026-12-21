@@ -4,7 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 from types import MappingProxyType
 
-from config import MAX_CHUNK_CHAR, TARGET_CHUNK_CHAR
+from core.config import MAX_CHUNK_CHAR, TARGET_CHUNK_CHAR
 from extraction_ops.models import (
     ChunkSplitters,
     DefinitionTools,

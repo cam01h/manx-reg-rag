@@ -3,7 +3,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import replace
 
-from config import MAX_CHUNK_CHAR, MIN_CHUNK_CHAR, TARGET_CHUNK_CHAR
+from core.config import MAX_CHUNK_CHAR, MIN_CHUNK_CHAR, TARGET_CHUNK_CHAR
 from extraction_ops.models import Chunk, CleanSection, Section, ToolBelt
 
 logger = logging.getLogger(__name__)

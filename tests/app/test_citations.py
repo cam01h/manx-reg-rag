@@ -4,7 +4,7 @@ import pytest
 
 from app.citations import refs_in_text, resolve_citations
 from app.models import Citation
-from config import FALLBACK_URL
+from core.config import FALLBACK_URL
 from db_ops.models import Payload
 
 

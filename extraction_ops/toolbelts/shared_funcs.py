@@ -3,7 +3,7 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-from config import PROJECT_ROOT
+from core.config import PROJECT_ROOT
 from extraction_ops.models import SectionMarkers
 
 logger = logging.getLogger(__name__)
