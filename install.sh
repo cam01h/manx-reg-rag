@@ -62,3 +62,18 @@ risks.
 Please make sure you have read the documentation and... Dont forget to update your TRA!
 
 EOF
+
+read -rp "Have you installed Docker? (y/n) " answer_docker
+
+if [ "$answer_docker" != "y" ] && [ "$answer_docker" != "Y" ]; then
+  echo "Please install Docker first: <Link to install guide>"
+  # TODO: add link to install guide
+  exit 1
+fi
+
+read -rp "Have you set up a .env file with a valid OpenAI API key? (y/n) " answer_env
+
+if [ "$answer_env" != "y" ] && [ "$answer_env" != "Y" ]; then
+  echo "Please make sure you have set up a .env file using the file at manx-reg-rag/.env.example"
+  exit 1
+fi
