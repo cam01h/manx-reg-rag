@@ -77,3 +77,17 @@ if [ "$answer_env" != "y" ] && [ "$answer_env" != "Y" ]; then
   echo "Please make sure you have set up a .env file using the file at manx-reg-rag/.env.example"
   exit 1
 fi
+
+echo "---Starting Install---"
+echo "This runs a full installation automatically and can take a while."
+echo "Please leave it running. If it does get interrupted, just run it again."
+sleep 2
+
+echo "---Building Docker images---"
+docker compose build
+
+echo "---Building Document Database---"
+echo "This is the longest step. It downloads the AI search models (about 1.5GB)"
+echo "and then builds the database the agent uses to answer questions."
+sleep 2
+bash mrr.sh embed
