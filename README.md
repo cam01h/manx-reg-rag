@@ -92,8 +92,6 @@ A few real questions, asked directly through the interface:
 
 ![Screenshot: example query and answer with citations](readme_images/test004.png)
 
-![Screenshot: example query and answer with citations](readme_images/test005.png)
-
 ## Try it yourself
 
 This isn't a one-click install yet, but if you want to run it on your own machine, here's what's involved.
