@@ -317,8 +317,27 @@ body.citations-hidden #right-panel {
     box-shadow: 0 0 0 3px rgb(137 180 250 / 0.15);
 }
 
+/* 6. Disclaimer
+ * ========================================================================== */
+.disclaimer {
+    margin: -0.5rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--overlay0);
+    text-align: center;
+}
 
-/* 6. Citations
+.disclaimer a {
+    color: var(--subtext);
+    white-space: nowrap;
+}
+
+.disclaimer a:hover {
+    color: var(--blue);
+}
+
+
+/* 7. Citations
    ========================================================================== */
 
 .citation-card {
@@ -355,7 +374,7 @@ body.citations-hidden #right-panel {
     color: var(--blue);
 }
 
-/* 7. Buttons
+/* 8. Buttons
    ========================================================================== */
 
 button {
@@ -420,7 +439,7 @@ button:active {
 }
 
 
-/* 8. Mobile (max-width: 768px)
+/* 9. Mobile (max-width: 768px)
    ========================================================================== */
 
 @media (max-width: 768px) {
@@ -464,10 +483,17 @@ button:active {
         flex: 1;
         padding: 0.75rem 1rem;
     }
+
+      .disclaimer {
+        margin-top: -0.75rem;
+        font-size: 0.625rem;
+    }
+
 }
 
 
-/* 9. Sector picker
+
+/* 10. Sector picker
    A native <details> element: the browser handles open/close on click,
    app.js only adds closing on outside-click and Escape. The panel is
    positioned against the header (not the picker) so it lines up with the
@@ -621,7 +647,7 @@ header {
 }
 
 
-/* 10. Progress box
+/* 11. Progress box
    One <details> per question, drawn by app.js between the question and the
    answer. The class says which state it is in: running, done or failed.
    Closed, it is a single pill; open, the list below is a timeline with a dot
@@ -972,7 +998,7 @@ header {
 }
 
 
-/* 12. Background glow
+/* 13. Background glow
    Three very faint patches of Mocha colour fixed behind everything. It only
    moves while a question is being answered (app.js puts "querying" on <body>);
    the rest of the time the animation is paused, which costs nothing. Only
