@@ -491,8 +491,6 @@ button:active {
 
 }
 
-
-
 /* 10. Sector picker
    A native <details> element: the browser handles open/close on click,
    app.js only adds closing on outside-click and Escape. The panel is
@@ -966,7 +964,7 @@ header {
 }
 
 
-/* 11. Motion
+/* 12. Motion
    ========================================================================== */
 
 /* New things fade up a few pixels into place. */
@@ -997,8 +995,56 @@ header {
     animation: sector-flash 1s var(--ease);
 }
 
+/* 13. Phone sizing
+   ==========================================================================
+   Last in the file so it wins over everything above. Shrinks text and
+   spacing on phones so more of the screen shows the conversation. */
 
-/* 13. Background glow
+@media (max-width: 768px) {
+    html {
+        font-size: 14px; /* every rem-based size scales from this */
+    }
+
+    body {
+        font-size: 15px;
+    }
+
+    header {
+        padding: 0.5rem 0.75rem;
+    }
+
+    main {
+        padding: 0.5rem;
+    }
+
+    #left-panel,
+    #right-panel {
+        padding: 0.75rem;
+    }
+
+    #left-panel {
+        gap: 0.5rem;
+    }
+
+    #prompt-form {
+        gap: 0.5rem;
+    }
+
+    #prompt-input {
+        padding: 0.5rem 0.75rem;
+    }
+
+    #prompt-form button {
+        padding: 0.5rem 1rem;
+    }
+
+    .disclaimer {
+        margin-top: -0.25rem;
+        font-size: 0.75rem; /* 0.75 x 14px = 10.5px */
+    }
+}
+
+/* 14. Background glow
    Three very faint patches of Mocha colour fixed behind everything. It only
    moves while a question is being answered (app.js puts "querying" on <body>);
    the rest of the time the animation is paused, which costs nothing. Only
@@ -1031,7 +1077,7 @@ body.querying::before {
 }
 
 
-/* 13. Welcome screen
+/* 15. Welcome screen
    Drawn by app.js when the page is empty.
    ========================================================================== */
 
@@ -1229,7 +1275,7 @@ body.querying::before {
 }
 
 
-/* 14. Reduced motion
+/* 16. Reduced motion
    Anyone who has asked their device for less movement gets none of the above.
    (Near-zero rather than zero, so things still end up in their final state.)
    ========================================================================== */
@@ -1246,7 +1292,7 @@ body.querying::before {
 }
 
 
-/* 15. Visual lift
+/* 17. Visual lift
    Overrides earlier rules, so this whole section can be deleted to get the
    calmer look back. Everything is still Mocha colours.
    ========================================================================== */
@@ -1765,7 +1811,7 @@ body.querying .brand-mark {
 }
 
 
-/* 16. Panel entrance
+/* 18. Panel entrance
    A panel slides in and fades up whenever it goes from hidden to shown. That
    is what the Show citations button does, so the animation is on the panel,
    not the button. The reduced-motion rule in section 14 switches it off.
@@ -1798,7 +1844,7 @@ body.querying .brand-mark {
 }
 
 
-/* 17. Sectors dropdown and citations panel
+/* 19. Sectors dropdown and citations panel
    The dropdown fades and drops in, and fades back out (the JS adds .closing).
    On desktop the citations panel now shrinks to nothing instead of vanishing,
    and the conversation widens into the space. On a phone the panels still
@@ -1878,7 +1924,7 @@ body.querying .brand-mark {
 
 
 
-/* 18. Bigger tap area on touch screens
+/* 20. Bigger tap area on touch screens
    The two header buttons are only about 33px tall, under the 44px that phone
    guidelines recommend. This grows the area that responds to a tap, not the
    buttons themselves, so the header keeps its height.
@@ -1944,7 +1990,7 @@ body.querying .brand-mark {
 }
 
 
-/* 19. Citation links
+/* 21. Citation links
    A citation with a source is an <a>, so the whole card is clickable, tabbable
    and opens in a new tab. One without is a plain <div> with the same look.
    ========================================================================== */
