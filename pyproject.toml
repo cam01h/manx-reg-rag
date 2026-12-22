@@ -1,7 +1,8 @@
 [project]
 name = "manx-reg-rag"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI research assistant for Isle of Man financial services legislation and guidance"
+license = "LicenseRef-PolyForm-Internal-Use-1.0.0"
 readme = "README.md"
 authors = [{ name = "cam01h", email = "cam01houston@gmail.com" }]
 requires-python = ">=3.13"

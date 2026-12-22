@@ -1,3 +1,19 @@
+/* manx-reg-rag stylesheet
+
+   Each part of the page has its styles in one place, in the order the page
+   reads: tokens, page, header, panels, conversation, question box, buttons,
+   citations, sectors, progress box, welcome screen, motion. Screen-size
+   adjustments come last, so they win when they need to:
+
+     Phones (max-width: 768px)   - one panel at a time, tighter spacing
+     Short screens (max-height: 520px) - a phone on its side
+     Narrow phones (max-width: 480px)
+     Reduced motion              - for anyone who has asked for less movement
+
+   Colours are Catppuccin Mocha throughout.
+   ========================================================================== */
+
+
 /* 1. Tokens
    ========================================================================== */
 
@@ -21,8 +37,8 @@
     --red: #f38ba8;
     --lavender: #b4befe;
 
-    --radius: 8px;
-    --radius-sm: 6px;
+    --radius: 14px;
+    --radius-sm: 10px;
     --gap: 1.5rem;
 
     /* Depth. Shadows are tinted with Mocha's darkest colour rather than black,
@@ -40,7 +56,7 @@
 }
 
 
-/* 2. Base / reset
+/* 2. Page
    ========================================================================== */
 
 * {
@@ -49,9 +65,12 @@
     scrollbar-color: var(--surface) transparent;
 }
 
+/* a faint dot grid on the page */
 body {
     margin: 0;
-    background: var(--base);
+    background-color: var(--base);
+    background-image: radial-gradient(rgb(205 214 244 / 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
     color: var(--text);
     font-family: system-ui, sans-serif;
     font-size: 17px;
@@ -62,22 +81,71 @@ body {
     flex-direction: column;
 }
 
+::selection {
+    background: rgb(137 180 250 / 0.3);
+    color: var(--text);
+}
 
-/* 3. Layout — header, main, panels
+/* Background glow: four soft patches of colour fixed behind everything. It
+   only drifts while a question is being answered (app.js puts "querying" on
+   <body>); the rest of the time the animation is paused, which costs nothing.
+   Only transform is animated, never blur, so it stays cheap. */
+body::before {
+    content: "";
+    position: fixed;
+    inset: -15%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(48vmax 38vmax at 10% 6%, rgb(137 180 250 / 0.16), rgb(137 180 250 / 0.08) 35%, rgb(137 180 250 / 0.025) 60%, transparent 78%),
+        radial-gradient(42vmax 36vmax at 94% 92%, rgb(180 190 254 / 0.13), rgb(180 190 254 / 0.065) 35%, rgb(180 190 254 / 0.02) 60%, transparent 78%),
+        radial-gradient(34vmax 28vmax at 88% 10%, rgb(116 199 236 / 0.09), rgb(116 199 236 / 0.035) 40%, transparent 78%),
+        radial-gradient(30vmax 26vmax at 6% 94%, rgb(148 226 213 / 0.07), rgb(148 226 213 / 0.025) 40%, transparent 78%);
+    animation: glow-drift 36s ease-in-out infinite alternate;
+    animation-play-state: paused;
+    will-change: transform;
+}
+
+body.querying::before {
+    animation-play-state: running;
+}
+
+@keyframes glow-drift {
+    to {
+        transform: translate3d(4%, 3%, 0) scale(1.04);
+    }
+}
+
+
+/* 3. Header
+   A frosted bar with the wordmark and badge on the left, Sectors and the
+   citations button on the right. The frosting is on ::before so the Sectors
+   dropdown can still blur the page itself.
    ========================================================================== */
 
 header {
-    background: var(--mantle);
-    padding: 1rem 2rem;
-    border-bottom: 1px solid var(--surface);
-    box-shadow: var(--shadow-1);
+    position: relative; /* the Sectors dropdown is positioned against it */
+    z-index: 2; /* so its shadow falls over the panels below */
     display: flex;
     align-items: center;
     justify-content: space-between;
-    z-index: 2; /* so its shadow falls over the panels below */
+    padding: 0.85rem 2rem;
+    background: transparent;
+    border-bottom: 1px solid var(--surface);
+    box-shadow: var(--shadow-1);
 }
 
-/* a thin line of colour along the header's bottom edge */
+header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(24 24 37 / 0.78);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+/* a thin line of colour along the bottom edge */
 header::after {
     content: "";
     position: absolute;
@@ -88,27 +156,126 @@ header::after {
     background: linear-gradient(
         90deg,
         transparent,
-        rgb(137 180 250 / 0.35),
-        rgb(180 190 254 / 0.35),
+        rgb(137 180 250 / 0.7),
+        rgb(116 199 236 / 0.6),
+        rgb(180 190 254 / 0.7),
         transparent
     );
     pointer-events: none;
 }
 
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 0.9rem;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--crust);
+    background: linear-gradient(135deg, var(--teal), var(--sapphire) 40%, var(--blue) 70%, var(--lavender));
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.35),
+        0 6px 18px -2px rgb(137 180 250 / 0.45),
+        0 2px 4px rgb(17 17 27 / 0.4);
+    transform: rotate(-5deg);
+}
+
+.brand-text {
+    min-width: 0;
+    line-height: 1.1;
+}
+
 header h1 {
     margin: 0;
     color: var(--blue);
+    font-size: 2.05rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
 }
 
-/* blue easing into lavender, where the browser can do text gradients */
+/* the wordmark: teal through to lavender, where the browser can do text gradients */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
     header h1 {
-        background: linear-gradient(90deg, var(--blue), var(--lavender));
+        background: linear-gradient(100deg, var(--teal) 0%, var(--sapphire) 35%, var(--blue) 65%, var(--lavender) 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
+        filter: drop-shadow(0 2px 14px rgb(137 180 250 / 0.35));
+    }
+
+    body.querying header h1 {
+        background-image: linear-gradient(
+            100deg,
+            var(--teal) 0%,
+            var(--sapphire) 17%,
+            var(--blue) 33%,
+            var(--lavender) 50%,
+            var(--blue) 67%,
+            var(--sapphire) 83%,
+            var(--teal) 100%
+        );
+        background-size: 200% 100%;
     }
 }
+
+.brand-tag {
+    margin: 0.3rem 0 0;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--subtext);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* While a question is being answered the title shimmers and the badge pulses. */
+body.querying header h1 {
+    animation: title-sweep 4s linear infinite;
+}
+
+body.querying .brand-mark {
+    animation: mark-pulse 1.8s ease-out infinite;
+}
+
+@keyframes title-sweep {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes mark-pulse {
+    0% {
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 18px -2px rgb(137 180 250 / 0.45),
+            0 2px 4px rgb(17 17 27 / 0.4), 0 0 0 0 rgb(137 180 250 / 0.5);
+    }
+    100% {
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 18px -2px rgb(137 180 250 / 0.45),
+            0 2px 4px rgb(17 17 27 / 0.4), 0 0 0 0.9rem rgb(137 180 250 / 0);
+    }
+}
+
+
+/* 4. Panels
+   The conversation on the left, citations on the right. Each panel has a
+   gradient edge (bright at the top-left and bottom-right corners), a glow in
+   two corners and a coloured shadow.
+   ========================================================================== */
 
 main {
     flex: 1;
@@ -118,46 +285,51 @@ main {
     overflow: hidden;
 }
 
+#left-panel,
+#right-panel {
+    padding: var(--gap);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background:
+        radial-gradient(70% 45% at 0% 0%, rgb(137 180 250 / 0.11), transparent 70%) padding-box,
+        radial-gradient(60% 40% at 100% 100%, rgb(180 190 254 / 0.08), transparent 70%) padding-box,
+        linear-gradient(var(--mantle), var(--mantle)) padding-box,
+        linear-gradient(
+            150deg,
+            rgb(137 180 250 / 0.5),
+            rgb(205 214 244 / 0.07) 28%,
+            rgb(205 214 244 / 0.04) 72%,
+            rgb(180 190 254 / 0.4)
+        ) border-box;
+    box-shadow: var(--shadow-2), 0 0 40px -12px rgb(137 180 250 / 0.18);
+}
+
 #left-panel {
     flex: 2;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    background: var(--mantle);
-    padding: var(--gap);
-    border-radius: var(--radius);
     overflow: hidden;
 }
 
 #right-panel {
     flex: 1;
-    background: var(--mantle);
-    padding: var(--gap);
-    border-radius: var(--radius);
     overflow-y: auto;
 }
 
-/* Both panels: lifted off the page by a shadow and a faint rim, with a hint
-   of light along the top. Slightly see-through so the background glow shows. */
-#left-panel,
-#right-panel {
-    background-color: var(--mantle);
-    background-image: linear-gradient(180deg, rgb(205 214 244 / 0.025), transparent 35%);
-    border: 1px solid var(--edge);
-    box-shadow: var(--shadow-2), var(--highlight);
+#right-panel h2 {
+    margin-top: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--sapphire);
 }
 
-@supports (background-color: color-mix(in srgb, red, blue)) {
-    #left-panel,
-    #right-panel {
-        background-color: color-mix(in srgb, var(--mantle) 80%, transparent);
-    }
-}
-
-/* Panel visibility is driven by one class on <body>, set in app.js.
-   On desktop it hides the citations and lets the conversation widen.
-   On mobile it swaps which single panel is shown — see section 8. */
+/* Which panels show is driven by one class on <body>, set in app.js. On a
+   desktop it hides the citations and the conversation widens (section 13
+   animates this); on a phone it swaps which single panel is shown. */
 body.citations-hidden #right-panel {
     display: none;
 }
@@ -175,29 +347,47 @@ body.citations-hidden #right-panel {
 }
 
 
-/* 4. Conversation
+/* 5. Conversation
+   A chat: your question is a tinted bubble on the right, the answer a soft
+   card on the left.
    ========================================================================== */
 
 .turn {
-    margin-bottom: var(--gap);
-    padding-bottom: var(--gap);
-    border-bottom: 1px solid var(--surface);
-}
-
-.turn:last-child {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0;
     border-bottom: none;
 }
 
 .user-turn {
-    color: var(--lavender);
-    font-weight: 600;
-    margin-bottom: 0.75rem;
-    padding-left: 0.75rem;
-    border-left: 3px solid var(--lavender);
+    align-self: flex-end;
+    max-width: min(85%, 34rem);
+    margin: 0 0 0.9rem;
+    padding: 0.7rem 1.05rem;
+    color: var(--text);
+    font-weight: 500;
+    background: linear-gradient(135deg, rgb(137 180 250 / 0.22), rgb(180 190 254 / 0.1));
+    border: 1px solid rgb(137 180 250 / 0.32);
+    border-radius: 18px 18px 4px 18px;
+    box-shadow: 0 6px 20px -6px rgb(137 180 250 / 0.3), var(--highlight);
 }
 
 .assistant-turn {
+    padding: 1rem 1.3rem;
     color: var(--text);
+    background: linear-gradient(180deg, rgb(205 214 244 / 0.05), rgb(205 214 244 / 0.018));
+    border: 1px solid var(--edge);
+    border-radius: 18px 18px 18px 4px;
+    box-shadow: var(--shadow-1), var(--highlight);
+}
+
+.assistant-turn > :first-child {
+    margin-top: 0;
+}
+
+.assistant-turn > :last-child {
+    margin-bottom: 0;
 }
 
 .assistant-turn h1,
@@ -208,14 +398,16 @@ body.citations-hidden #right-panel {
     margin: 1.25rem 0 0.5rem;
 }
 
-.assistant-turn strong {
-    color: var(--peach);
-}
-
+/* the bigger headings get a peach bar down the left */
 .assistant-turn h1,
 .assistant-turn h2 {
-    padding-bottom: 0.3rem;
-    border-bottom: 1px solid var(--edge);
+    padding: 0.05rem 0 0.05rem 0.7rem;
+    border-bottom: none;
+    border-left: 3px solid var(--peach);
+}
+
+.assistant-turn strong {
+    color: var(--peach);
 }
 
 .assistant-turn li::marker {
@@ -248,6 +440,18 @@ body.citations-hidden #right-panel {
     padding: 0;
 }
 
+.table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    margin: 1rem 0;
+}
+
+.assistant-turn table {
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    min-width: 28rem;
+}
+
 .assistant-turn th,
 .assistant-turn td {
     border: 1px solid var(--surface);
@@ -272,19 +476,8 @@ body.citations-hidden #right-panel {
     }
 }
 
-.assistant-turn table {
-    border-collapse: collapse;
-    font-size: 0.95rem;
-    min-width: 28rem;
-}
 
-.table-wrap {
-    overflow-x: auto;
-    max-width: 100%;
-    margin: 1rem 0;
-}
-
-/* 5. Prompt form
+/* 6. Question box and disclaimer
    ========================================================================== */
 
 #prompt-form {
@@ -297,63 +490,45 @@ body.citations-hidden #right-panel {
    after which overflow-y takes over and it scrolls. */
 #prompt-input {
     flex: 1;
-    background: var(--base);
+    max-height: 8.5rem; /* ~5 lines */
+    padding: 0.8rem 1.1rem;
+    background: rgb(30 30 46 / 0.85);
     color: var(--text);
     border: 1px solid var(--surface);
-    border-radius: var(--radius-sm);
-    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
     font-family: inherit;
     font-size: 1rem;
     line-height: 1.5;
     resize: none;
     overflow-y: auto;
-    max-height: 8.5rem; /* ~5 lines */
     transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
 #prompt-input:focus {
     outline: none;
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgb(137 180 250 / 0.15);
+    border-color: rgb(137 180 250 / 0.7);
+    box-shadow: 0 0 0 1px rgb(137 180 250 / 0.5), 0 0 28px -4px rgb(137 180 250 / 0.4);
 }
 
-
-/* 6. Citations
-   ========================================================================== */
-
-.citation-card {
-    background: var(--base);
-    border: 1px solid var(--edge);
-    border-left: 3px solid var(--blue);
-    border-radius: 4px;
-    padding: 0.75rem 1rem;
-    margin-bottom: 0.75rem;
-    font-size: 0.9rem;
-    box-shadow: var(--shadow-1), var(--highlight);
-    /* app.js sets --i (0, 1, 2 ...) so the cards appear one after another */
-    animation: rise 0.35s var(--ease) both;
-    animation-delay: calc(min(var(--i, 0), 8) * 60ms);
-    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease),
-        border-left-color 0.2s var(--ease);
+/* Standing disclaimer under the question box. Small and quiet, but always
+   there. Pulled up a little so it sits with the form. */
+.disclaimer {
+    margin: -0.5rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--overlay0);
+    text-align: center;
 }
 
-@media (hover: hover) {
-    .citation-card:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-2), var(--highlight);
-        border-left-color: var(--lavender);
-    }
+.disclaimer a {
+    color: var(--subtext);
+    white-space: nowrap;
 }
 
-.citation-relevance {
-    color: var(--text);
-    line-height: 1.5;
-}
-
-#right-panel h2 {
-    margin-top: 0;
+.disclaimer a:hover {
     color: var(--blue);
 }
+
 
 /* 7. Buttons
    ========================================================================== */
@@ -376,6 +551,17 @@ button {
 button:disabled {
     opacity: 0.5;
     cursor: default;
+}
+
+#prompt-form button {
+    border-radius: var(--radius);
+}
+
+/* Send: a gradient button that lifts on hover */
+#prompt-form button[type="submit"] {
+    background: linear-gradient(135deg, var(--sapphire), var(--blue) 55%, var(--lavender));
+    color: var(--crust);
+    box-shadow: 0 8px 22px -6px rgb(137 180 250 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.3);
 }
 
 #reset-button {
@@ -403,6 +589,18 @@ button:disabled {
         box-shadow: var(--shadow-1);
     }
 
+    #prompt-form button[type="submit"]:hover {
+        background: linear-gradient(135deg, var(--sapphire), var(--blue) 55%, var(--lavender));
+        filter: brightness(1.08);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px -6px rgb(137 180 250 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.3);
+    }
+
+    #prompt-form button[type="submit"]:disabled:hover {
+        filter: none;
+        transform: none;
+    }
+
     #reset-button:hover {
         background: var(--red);
         color: var(--base);
@@ -420,50 +618,98 @@ button:active {
 }
 
 
-/* 8. Mobile (max-width: 768px)
+/* 8. Citations
+   A citation with a source is an <a>, so the whole card is clickable,
+   tabbable and opens in a new tab. One without is a plain <div> with the
+   same look. The coloured bar down the left is a background layer.
    ========================================================================== */
 
-@media (max-width: 768px) {
-    header {
-        padding: 1rem;
-    }
+.citation-card {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem 0.75rem 1.15rem;
+    background:
+        linear-gradient(180deg, var(--blue), var(--lavender)) left / 3px 100% no-repeat,
+        var(--base);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-1), var(--highlight);
+    /* app.js sets --i (0, 1, 2 ...) so the cards appear one after another */
+    animation: rise 0.35s var(--ease) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 60ms);
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease),
+        border-left-color 0.2s var(--ease);
+}
 
-    header h1 {
-        font-size: 1.3rem;
+@media (hover: hover) {
+    .citation-card:hover {
+        transform: translateY(-1px);
+        border-color: rgb(137 180 250 / 0.4);
+        box-shadow: 0 10px 28px -10px rgb(137 180 250 / 0.35), var(--highlight);
     }
+}
 
-    main {
-        flex-direction: column;
-        padding: 1rem;
-    }
+a.citation-card {
+    position: relative;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
 
-    #left-panel,
-    #right-panel {
-        padding: 1rem;
-    }
+/* the arrow says "this leaves the page" */
+a.citation-card::after {
+    content: "↗";
+    position: absolute;
+    top: 0.65rem;
+    right: 0.9rem;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--overlay0);
+    transition: color 0.2s var(--ease), transform 0.2s var(--ease);
+}
 
-    /* One panel at a time. The citations-hidden class already hides the right
-       panel (section 3); here its absence hides the left one instead, so the
-       toggle swaps between them rather than stacking both. */
-    body:not(.citations-hidden) #left-panel {
-        display: none;
-    }
+a.citation-card:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
 
-    /* Full-width textarea forces the buttons onto their own row,
-       where flex: 1 splits the width evenly between them. */
-    #prompt-form {
-        flex-wrap: wrap;
-        align-items: stretch;
-    }
+a.citation-card:hover::after,
+a.citation-card:focus-visible::after {
+    color: var(--blue);
+    transform: translate(2px, -2px);
+}
 
-    #prompt-input {
-        flex: 1 0 100%;
-    }
+.citation-doc {
+    display: block;
+    padding-right: 1.6rem; /* keeps long names clear of the arrow */
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+}
 
-    #prompt-form button {
-        flex: 1;
-        padding: 0.75rem 1rem;
-    }
+.citation-trail {
+    margin: 0.25rem 0 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+}
+
+.citation-relevance {
+    color: var(--text);
+    line-height: 1.5;
+}
+
+/* text for screen readers only */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
 }
 
 
@@ -473,16 +719,6 @@ button:active {
    positioned against the header (not the picker) so it lines up with the
    header's right edge at every width.
    ========================================================================== */
-
-header {
-    position: relative;
-}
-
-.header-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-}
 
 #sector-summary {
     list-style: none; /* hide the default disclosure triangle */
@@ -592,34 +828,6 @@ header {
     }
 }
 
-@media (max-width: 768px) {
-    /* Title and buttons share a row when they fit; on narrow phones the
-       buttons drop to a second row, right-aligned, instead of squashing. */
-    header {
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-
-    header h1,
-    #sector-summary,
-    #toggle-citations {
-        white-space: nowrap;
-    }
-
-    .header-actions {
-        gap: 0.5rem;
-        margin-left: auto;
-    }
-
-    #sector-summary {
-        padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
-    }
-
-    .sector-panel {
-        right: 1rem; /* the header's side padding on mobile */
-    }
-}
-
 
 /* 10. Progress box
    One <details> per question, drawn by app.js between the question and the
@@ -713,10 +921,6 @@ header {
 }
 
 /* Running: a pulsing dot, and colour sweeping across the live line */
-.progress.running summary {
-    border-color: color-mix(in srgb, var(--green) 35%, var(--surface));
-}
-
 .progress.running .progress-dot {
     animation: progress-pulse 1.6s ease-out infinite;
 }
@@ -798,6 +1002,74 @@ header {
 
 .progress.failed .progress-dot::after {
     transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+@media (hover: hover) {
+    .progress summary:hover {
+        border-color: var(--blue);
+        color: var(--text);
+    }
+
+    .progress.failed summary:hover {
+        border-color: var(--red);
+    }
+}
+
+/* Edges and glows for each state. These come after the hover rule on purpose:
+   a running or finished pill keeps its own edge when the pointer is over it. */
+
+@property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes pill-orbit {
+    to {
+        --angle: 360deg;
+    }
+}
+
+/* running: a bright arc orbits the pill's edge */
+.progress.running summary,
+.progress.running[open] summary {
+    border: 1.5px solid transparent;
+    background:
+        linear-gradient(var(--base), var(--base)) padding-box,
+        conic-gradient(
+            from var(--angle),
+            rgb(137 180 250 / 0.1) 0%,
+            rgb(166 227 161 / 0.95) 14%,
+            rgb(148 226 213 / 0.95) 24%,
+            rgb(116 199 236 / 0.95) 34%,
+            rgb(137 180 250 / 0.1) 50%,
+            rgb(137 180 250 / 0.1) 100%
+        ) border-box;
+    box-shadow: 0 6px 20px -8px rgb(148 226 213 / 0.5);
+    animation: pill-orbit 3.2s linear infinite;
+}
+
+.progress.running[open] summary {
+    background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        conic-gradient(
+            from var(--angle),
+            rgb(137 180 250 / 0.1) 0%,
+            rgb(166 227 161 / 0.95) 14%,
+            rgb(148 226 213 / 0.95) 24%,
+            rgb(116 199 236 / 0.95) 34%,
+            rgb(137 180 250 / 0.1) 50%,
+            rgb(137 180 250 / 0.1) 100%
+        ) border-box;
+}
+
+.progress.done summary {
+    border-color: rgb(166 227 161 / 0.28);
+    box-shadow: 0 4px 16px -8px rgb(166 227 161 / 0.45);
+}
+
+.progress.failed summary {
+    box-shadow: 0 4px 16px -8px rgb(243 139 168 / 0.5);
 }
 
 /* The expanded timeline */
@@ -898,121 +1170,15 @@ header {
     }
 }
 
-@media (hover: hover) {
-    .progress summary:hover {
-        border-color: var(--blue);
-        color: var(--text);
-    }
 
-    .progress.failed summary:hover {
-        border-color: var(--red);
-    }
-}
-
-@media (max-width: 768px) {
-    .progress summary {
-        font-size: 0.85rem;
-    }
-
-    .progress-log {
-        max-height: 40vh;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .progress::details-content,
-    .progress summary,
-    .progress summary::after,
-    .progress-log li {
-        transition: none;
-        animation: none;
-    }
-
-    .progress.running .progress-dot {
-        animation: none;
-    }
-
-    .progress.running .progress-label {
-        animation: none;
-        background: none;
-        color: var(--green);
-    }
-}
-
-
-/* 11. Motion
-   ========================================================================== */
-
-/* New things fade up a few pixels into place. */
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-}
-
-.turn.enter,
-.assistant-turn.enter {
-    animation: rise 0.35s var(--ease) both;
-}
-
-/* After picking a sample question: the Sectors button briefly rings, so it is
-   clear the selection just changed. */
-@keyframes sector-flash {
-    from {
-        box-shadow: 0 0 0 0 rgb(137 180 250 / 0.5);
-    }
-    to {
-        box-shadow: 0 0 0 0.6rem rgb(137 180 250 / 0);
-    }
-}
-
-#sector-picker.flash #sector-summary {
-    animation: sector-flash 1s var(--ease);
-}
-
-
-/* 12. Background glow
-   Three very faint patches of Mocha colour fixed behind everything. It only
-   moves while a question is being answered (app.js puts "querying" on <body>);
-   the rest of the time the animation is paused, which costs nothing. Only
-   transform is animated, never blur, so it stays cheap.
-   ========================================================================== */
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: -15%;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(45vmax 35vmax at 12% 8%, rgb(137 180 250 / 0.07), rgb(137 180 250 / 0.04) 30%, rgb(137 180 250 / 0.015) 55%, transparent 75%),
-        radial-gradient(40vmax 35vmax at 92% 90%, rgb(180 190 254 / 0.06), rgb(180 190 254 / 0.035) 30%, rgb(180 190 254 / 0.012) 55%, transparent 75%),
-        radial-gradient(30vmax 25vmax at 85% 12%, rgb(116 199 236 / 0.04), rgb(116 199 236 / 0.02) 35%, transparent 75%);
-    animation: glow-drift 36s ease-in-out infinite alternate;
-    animation-play-state: paused;
-    will-change: transform;
-}
-
-body.querying::before {
-    animation-play-state: running;
-}
-
-@keyframes glow-drift {
-    to {
-        transform: translate3d(4%, 3%, 0) scale(1.04);
-    }
-}
-
-
-/* 13. Welcome screen
+/* 11. Welcome screen
    Drawn by app.js when the page is empty.
    ========================================================================== */
 
 .welcome {
-    max-width: 44rem;
+    max-width: 46rem;
     margin: 0 auto;
-    padding: 0.5rem 0 0.5rem;
+    padding: 1.25rem 0 0.5rem;
 }
 
 /* each block fades up a moment after the one before */
@@ -1025,16 +1191,55 @@ body.querying::before {
 .welcome > :nth-child(4) { animation-delay: 180ms; }
 .welcome > :nth-child(5) { animation-delay: 240ms; }
 .welcome > :nth-child(6) { animation-delay: 300ms; }
+.welcome > :nth-child(7) { animation-delay: 360ms; }
+
+/* the small pill above the heading */
+.welcome-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.9rem;
+    padding: 0.3rem 0.85rem 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    background: rgb(148 226 213 / 0.08);
+    border: 1px solid rgb(148 226 213 / 0.28);
+    border-radius: 999px;
+}
+
+.welcome-kicker::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--teal);
+    box-shadow: 0 0 10px var(--teal);
+}
 
 .welcome h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.5rem;
-    line-height: 1.25;
+    margin: 0 0 0.8rem;
+    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
     color: var(--text);
+}
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+    .welcome h2 {
+        background: linear-gradient(100deg, var(--text) 5%, var(--blue) 55%, var(--lavender) 95%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
 }
 
 .welcome-intro {
     margin: 0 0 1.25rem;
+    font-size: 1.05rem;
     color: var(--subtext1);
 }
 
@@ -1099,14 +1304,22 @@ body.querying::before {
     padding: 0 1rem 0.75rem;
 }
 
+/* small sapphire headings: the groups in the document list, and "Try one of these" */
 .welcome-docs-body h3,
 .welcome-try {
-    margin: 0.75rem 0 0.25rem;
     font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--sapphire);
+}
+
+.welcome-docs-body h3 {
+    margin: 0.75rem 0 0.25rem;
+}
+
+.welcome-try {
+    margin: 0 0 0.6rem;
 }
 
 .welcome-docs-body ul {
@@ -1121,9 +1334,10 @@ body.querying::before {
 .welcome-tip {
     margin: 0 0 1.25rem;
     padding: 0.75rem 1rem;
-    background: var(--base);
+    background: linear-gradient(135deg, rgb(116 199 236 / 0.1), transparent 65%), var(--base);
+    border: 1px solid rgb(116 199 236 / 0.2);
     border-left: 3px solid var(--sapphire);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
     color: var(--subtext1);
     font-size: 0.95rem;
     box-shadow: var(--shadow-1);
@@ -1139,507 +1353,11 @@ body.querying::before {
     color: var(--blue);
 }
 
-.welcome-try {
-    margin: 0 0 0.6rem;
-}
-
+/* sample questions: numbered cards, with an arrow that slides in on hover.
+   They are <button>s, but styled as plain cards, not the blue action buttons. */
 .welcome-samples {
     display: grid;
     gap: 0.6rem;
-}
-
-/* the sample question buttons: plain cards, not the blue action buttons */
-.sample {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.25rem;
-    width: 100%;
-    padding: 0.8rem 1rem;
-    background: var(--base);
-    color: var(--text);
-    border: 1px solid var(--edge);
-    border-radius: var(--radius);
-    text-align: left;
-    font-weight: 500;
-    box-shadow: var(--shadow-1), var(--highlight);
-}
-
-.sample-note {
-    font-size: 0.8rem;
-    font-weight: 400;
-    color: var(--subtext);
-}
-
-.sample:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-}
-
-@media (hover: hover) {
-    .sample:hover {
-        background: var(--base);
-        border-color: var(--blue);
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-2), var(--highlight);
-    }
-}
-
-@media (max-width: 768px) {
-    .welcome h2 {
-        font-size: 1.25rem;
-    }
-
-    .welcome-docs-body {
-        max-height: 45vh;
-    }
-}
-
-/* on a narrow phone the hint would wrap; the arrow already says "open me" */
-@media (max-width: 480px) {
-    .welcome-docs-hint {
-        display: none;
-    }
-}
-
-
-/* 14. Reduced motion
-   Anyone who has asked their device for less movement gets none of the above.
-   (Near-zero rather than zero, so things still end up in their final state.)
-   ========================================================================== */
-
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation-duration: 0.001ms !important;
-        animation-delay: 0s !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-    }
-}
-
-
-/* 15. Visual lift
-   Overrides earlier rules, so this whole section can be deleted to get the
-   calmer look back. Everything is still Mocha colours.
-   ========================================================================== */
-
-:root {
-    --radius: 14px;
-    --radius-sm: 10px;
-}
-
-/* The page: a faint dot grid under stronger patches of colour. */
-body {
-    background-color: var(--base);
-    background-image: radial-gradient(rgb(205 214 244 / 0.05) 1px, transparent 1px);
-    background-size: 22px 22px;
-}
-
-::selection {
-    background: rgb(137 180 250 / 0.3);
-    color: var(--text);
-}
-
-body::before {
-    background:
-        radial-gradient(48vmax 38vmax at 10% 6%, rgb(137 180 250 / 0.16), rgb(137 180 250 / 0.08) 35%, rgb(137 180 250 / 0.025) 60%, transparent 78%),
-        radial-gradient(42vmax 36vmax at 94% 92%, rgb(180 190 254 / 0.13), rgb(180 190 254 / 0.065) 35%, rgb(180 190 254 / 0.02) 60%, transparent 78%),
-        radial-gradient(34vmax 28vmax at 88% 10%, rgb(116 199 236 / 0.09), rgb(116 199 236 / 0.035) 40%, transparent 78%),
-        radial-gradient(30vmax 26vmax at 6% 94%, rgb(148 226 213 / 0.07), rgb(148 226 213 / 0.025) 40%, transparent 78%);
-}
-
-
-/* Header: frosted bar, a real wordmark, a badge. The frosting is on a
-   pseudo-element so the Sectors dropdown can still blur the page itself. */
-
-header {
-    background: transparent;
-    padding-block: 0.85rem;
-}
-
-header::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: rgb(24 24 37 / 0.78);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-}
-
-header::after {
-    height: 1px;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgb(137 180 250 / 0.7),
-        rgb(116 199 236 / 0.6),
-        rgb(180 190 254 / 0.7),
-        transparent
-    );
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-width: 0;
-}
-
-.brand-mark {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 2.8rem;
-    height: 2.8rem;
-    border-radius: 0.9rem;
-    font-size: 1.6rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--crust);
-    background: linear-gradient(135deg, var(--teal), var(--sapphire) 40%, var(--blue) 70%, var(--lavender));
-    box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 0.35),
-        0 6px 18px -2px rgb(137 180 250 / 0.45),
-        0 2px 4px rgb(17 17 27 / 0.4);
-    transform: rotate(-5deg);
-}
-
-.brand-text {
-    min-width: 0;
-    line-height: 1.1;
-}
-
-.brand-tag {
-    margin: 0.3rem 0 0;
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--subtext);
-}
-
-header h1 {
-    font-size: 2.05rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.05;
-}
-
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-    header h1 {
-        background: linear-gradient(100deg, var(--teal) 0%, var(--sapphire) 35%, var(--blue) 65%, var(--lavender) 100%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        filter: drop-shadow(0 2px 14px rgb(137 180 250 / 0.35));
-    }
-
-    body.querying header h1 {
-        background-image: linear-gradient(
-            100deg,
-            var(--teal) 0%,
-            var(--sapphire) 17%,
-            var(--blue) 33%,
-            var(--lavender) 50%,
-            var(--blue) 67%,
-            var(--sapphire) 83%,
-            var(--teal) 100%
-        );
-        background-size: 200% 100%;
-    }
-}
-
-/* While a question is being answered the title shimmers and the badge pulses. */
-body.querying header h1 {
-    animation: title-sweep 4s linear infinite;
-}
-
-body.querying .brand-mark {
-    animation: mark-pulse 1.8s ease-out infinite;
-}
-
-@keyframes title-sweep {
-    to {
-        background-position: -200% 0;
-    }
-}
-
-@keyframes mark-pulse {
-    0% {
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 18px -2px rgb(137 180 250 / 0.45),
-            0 2px 4px rgb(17 17 27 / 0.4), 0 0 0 0 rgb(137 180 250 / 0.5);
-    }
-    100% {
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 18px -2px rgb(137 180 250 / 0.45),
-            0 2px 4px rgb(17 17 27 / 0.4), 0 0 0 0.9rem rgb(137 180 250 / 0);
-    }
-}
-
-
-/* Panels: a gradient edge (bright at the top-left and bottom-right corners),
-   a glow in two corners, and a coloured shadow. */
-
-#left-panel,
-#right-panel {
-    border: 1px solid transparent;
-    background:
-        radial-gradient(70% 45% at 0% 0%, rgb(137 180 250 / 0.11), transparent 70%) padding-box,
-        radial-gradient(60% 40% at 100% 100%, rgb(180 190 254 / 0.08), transparent 70%) padding-box,
-        linear-gradient(var(--mantle), var(--mantle)) padding-box,
-        linear-gradient(
-            150deg,
-            rgb(137 180 250 / 0.5),
-            rgb(205 214 244 / 0.07) 28%,
-            rgb(205 214 244 / 0.04) 72%,
-            rgb(180 190 254 / 0.4)
-        ) border-box;
-    box-shadow: var(--shadow-2), 0 0 40px -12px rgb(137 180 250 / 0.18);
-}
-
-#right-panel h2 {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--sapphire);
-}
-
-
-/* Conversation: a chat. Your question is a tinted bubble on the right, the
-   answer a soft card on the left. */
-
-.turn {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0;
-    border-bottom: none;
-}
-
-.user-turn {
-    align-self: flex-end;
-    max-width: min(85%, 34rem);
-    margin: 0 0 0.9rem;
-    padding: 0.7rem 1.05rem;
-    color: var(--text);
-    font-weight: 500;
-    background: linear-gradient(135deg, rgb(137 180 250 / 0.22), rgb(180 190 254 / 0.1));
-    border: 1px solid rgb(137 180 250 / 0.32);
-    border-radius: 18px 18px 4px 18px;
-    box-shadow: 0 6px 20px -6px rgb(137 180 250 / 0.3), var(--highlight);
-}
-
-.assistant-turn {
-    padding: 1rem 1.3rem;
-    background: linear-gradient(180deg, rgb(205 214 244 / 0.05), rgb(205 214 244 / 0.018));
-    border: 1px solid var(--edge);
-    border-radius: 18px 18px 18px 4px;
-    box-shadow: var(--shadow-1), var(--highlight);
-}
-
-.assistant-turn > :first-child {
-    margin-top: 0;
-}
-
-.assistant-turn > :last-child {
-    margin-bottom: 0;
-}
-
-/* headings get a peach bar instead of an underline */
-.assistant-turn h1,
-.assistant-turn h2 {
-    padding: 0.05rem 0 0.05rem 0.7rem;
-    border-bottom: none;
-    border-left: 3px solid var(--peach);
-}
-
-
-/* The progress pill: while running, a bright arc orbits its edge. */
-
-@property --angle {
-    syntax: "<angle>";
-    initial-value: 0deg;
-    inherits: false;
-}
-
-@keyframes pill-orbit {
-    to {
-        --angle: 360deg;
-    }
-}
-
-.progress.running summary,
-.progress.running[open] summary {
-    border: 1.5px solid transparent;
-    background:
-        linear-gradient(var(--base), var(--base)) padding-box,
-        conic-gradient(
-            from var(--angle),
-            rgb(137 180 250 / 0.1) 0%,
-            rgb(166 227 161 / 0.95) 14%,
-            rgb(148 226 213 / 0.95) 24%,
-            rgb(116 199 236 / 0.95) 34%,
-            rgb(137 180 250 / 0.1) 50%,
-            rgb(137 180 250 / 0.1) 100%
-        ) border-box;
-    box-shadow: 0 6px 20px -8px rgb(148 226 213 / 0.5);
-    animation: pill-orbit 3.2s linear infinite;
-}
-
-.progress.running[open] summary {
-    background:
-        linear-gradient(var(--surface), var(--surface)) padding-box,
-        conic-gradient(
-            from var(--angle),
-            rgb(137 180 250 / 0.1) 0%,
-            rgb(166 227 161 / 0.95) 14%,
-            rgb(148 226 213 / 0.95) 24%,
-            rgb(116 199 236 / 0.95) 34%,
-            rgb(137 180 250 / 0.1) 50%,
-            rgb(137 180 250 / 0.1) 100%
-        ) border-box;
-}
-
-.progress.done summary {
-    border-color: rgb(166 227 161 / 0.28);
-    box-shadow: 0 4px 16px -8px rgb(166 227 161 / 0.45);
-}
-
-.progress.failed summary {
-    box-shadow: 0 4px 16px -8px rgb(243 139 168 / 0.5);
-}
-
-
-/* Citations */
-
-.citation-card {
-    border: 1px solid var(--edge);
-    border-radius: var(--radius-sm);
-    padding-left: 1.15rem;
-    background:
-        linear-gradient(180deg, var(--blue), var(--lavender)) left / 3px 100% no-repeat,
-        var(--base);
-}
-
-@media (hover: hover) {
-    .citation-card:hover {
-        border-color: rgb(137 180 250 / 0.4);
-        box-shadow: 0 10px 28px -10px rgb(137 180 250 / 0.35), var(--highlight);
-    }
-}
-
-
-/* Input and buttons */
-
-#prompt-input {
-    border-radius: var(--radius);
-    background: rgb(30 30 46 / 0.85);
-    padding: 0.8rem 1.1rem;
-}
-
-#prompt-input:focus {
-    border-color: rgb(137 180 250 / 0.7);
-    box-shadow: 0 0 0 1px rgb(137 180 250 / 0.5), 0 0 28px -4px rgb(137 180 250 / 0.4);
-}
-
-#prompt-form button {
-    border-radius: var(--radius);
-}
-
-#prompt-form button[type="submit"] {
-    background: linear-gradient(135deg, var(--sapphire), var(--blue) 55%, var(--lavender));
-    color: var(--crust);
-    box-shadow: 0 8px 22px -6px rgb(137 180 250 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.3);
-}
-
-@media (hover: hover) {
-    #prompt-form button[type="submit"]:hover {
-        background: linear-gradient(135deg, var(--sapphire), var(--blue) 55%, var(--lavender));
-        filter: brightness(1.08);
-        transform: translateY(-2px);
-        box-shadow: 0 12px 28px -6px rgb(137 180 250 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.3);
-    }
-
-    #prompt-form button[type="submit"]:disabled:hover {
-        filter: none;
-        transform: none;
-    }
-}
-
-
-/* Welcome screen: a proper opening. */
-
-.welcome {
-    max-width: 46rem;
-    padding: 1.25rem 0 0.5rem;
-}
-
-.welcome > :nth-child(7) {
-    animation-delay: 360ms;
-}
-
-.welcome-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin: 0 0 0.9rem;
-    padding: 0.3rem 0.85rem 0.3rem 0.7rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--teal);
-    background: rgb(148 226 213 / 0.08);
-    border: 1px solid rgb(148 226 213 / 0.28);
-    border-radius: 999px;
-}
-
-.welcome-kicker::before {
-    content: "";
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--teal);
-    box-shadow: 0 0 10px var(--teal);
-}
-
-.welcome h2 {
-    font-size: clamp(1.7rem, 3.4vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
-    margin-bottom: 0.8rem;
-}
-
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-    .welcome h2 {
-        background: linear-gradient(100deg, var(--text) 5%, var(--blue) 55%, var(--lavender) 95%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-    }
-}
-
-.welcome-intro {
-    font-size: 1.05rem;
-}
-
-.welcome-docs {
-    border-radius: var(--radius);
-}
-
-.welcome-tip {
-    background: linear-gradient(135deg, rgb(116 199 236 / 0.1), transparent 65%), var(--base);
-    border: 1px solid rgb(116 199 236 / 0.2);
-    border-left: 3px solid var(--sapphire);
-    border-radius: var(--radius);
-}
-
-/* sample questions: numbered cards, with an arrow that slides in on hover */
-.welcome-samples {
     counter-reset: sample;
 }
 
@@ -1649,10 +1367,18 @@ body.querying .brand-mark {
     align-items: center;
     column-gap: 0.95rem;
     row-gap: 0.2rem;
+    width: 100%;
     padding: 0.9rem 1.1rem;
+    background: var(--base);
+    color: var(--text);
+    border: 1px solid var(--edge);
     border-radius: var(--radius);
+    text-align: left;
+    font-weight: 500;
+    box-shadow: var(--shadow-1), var(--highlight);
 }
 
+/* the number */
 .sample::before {
     counter-increment: sample;
     content: counter(sample);
@@ -1669,6 +1395,7 @@ body.querying .brand-mark {
     box-shadow: 0 4px 12px -3px rgb(137 180 250 / 0.5);
 }
 
+/* the arrow */
 .sample::after {
     content: "→";
     grid-row: 1 / span 2;
@@ -1689,6 +1416,7 @@ body.querying .brand-mark {
     justify-self: start;
     padding: 0.05rem 0.6rem;
     font-size: 0.74rem;
+    font-weight: 400;
     color: var(--subtext1);
     background: rgb(205 214 244 / 0.06);
     border-radius: 999px;
@@ -1699,8 +1427,14 @@ body.querying .brand-mark {
     background: rgb(148 226 213 / 0.1);
 }
 
+.sample:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
+
 @media (hover: hover) {
     .sample:hover {
+        background: var(--base);
         border-color: rgb(137 180 250 / 0.55);
         box-shadow: 0 12px 30px -10px rgb(137 180 250 / 0.4), var(--highlight);
         transform: translateY(-2px);
@@ -1712,73 +1446,40 @@ body.querying .brand-mark {
     }
 }
 
-@media (max-width: 768px) {
-    header h1 {
-        font-size: 1.45rem;
-    }
 
-    .brand-mark {
-        width: 2.2rem;
-        height: 2.2rem;
-        font-size: 1.25rem;
-    }
-
-    .user-turn {
-        max-width: 92%;
-    }
-
-    .assistant-turn {
-        padding: 0.9rem 1rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .brand-tag {
-        display: none;
-    }
-}
-
-
-/* 16. Panel entrance
-   A panel slides in and fades up whenever it goes from hidden to shown. That
-   is what the Show citations button does, so the animation is on the panel,
-   not the button. The reduced-motion rule in section 14 switches it off.
+/* 12. Motion
    ========================================================================== */
 
-@keyframes panel-in-right {
+/* New things fade up a few pixels into place. */
+@keyframes rise {
     from {
         opacity: 0;
-        transform: translateX(1.5rem);
+        transform: translateY(8px);
     }
 }
 
-@keyframes panel-in-left {
+.turn.enter,
+.assistant-turn.enter {
+    animation: rise 0.35s var(--ease) both;
+}
+
+/* After picking a sample question: the Sectors button briefly rings, so it is
+   clear the selection just changed. */
+@keyframes sector-flash {
     from {
-        opacity: 0;
-        transform: translateX(-1.5rem);
+        box-shadow: 0 0 0 0 rgb(137 180 250 / 0.5);
+    }
+    to {
+        box-shadow: 0 0 0 0.6rem rgb(137 180 250 / 0);
     }
 }
 
-#right-panel {
-    animation: panel-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+#sector-picker.flash #sector-summary {
+    animation: sector-flash 1s var(--ease);
 }
 
-/* On a phone the button swaps one panel for the other, so the one coming back
-   from the left needs its own direction. */
-@media (max-width: 768px) {
-    #left-panel {
-        animation: panel-in-left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-}
-
-
-/* 17. Sectors dropdown and citations panel
-   The dropdown fades and drops in, and fades back out (the JS adds .closing).
-   On desktop the citations panel now shrinks to nothing instead of vanishing,
-   and the conversation widens into the space. On a phone the panels still
-   swap, so section 16 covers that.
-   ========================================================================== */
-
+/* The Sectors dropdown fades and drops in, and fades back out (app.js adds
+   .closing while it goes). */
 @keyframes sector-in {
     from {
         opacity: 0;
@@ -1803,8 +1504,35 @@ body.querying .brand-mark {
     animation: sector-out 0.16s ease-in forwards;
 }
 
+/* A panel slides in and fades up whenever it goes from hidden to shown. That
+   is what the citations button does, so the animation is on the panel, not
+   the button. (On a phone the left panel gets one too: section 15.) */
+@keyframes panel-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(1.5rem);
+    }
+}
+
+@keyframes panel-in-left {
+    from {
+        opacity: 0;
+        transform: translateX(-1.5rem);
+    }
+}
+
+#right-panel {
+    animation: panel-in-right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* 13. Desktop: citations panel folds away
+   On a desktop the citations panel shrinks to nothing instead of vanishing,
+   and the conversation widens into the space. It stays in the layout when
+   "hidden" so there is something to animate.
+   ========================================================================== */
+
 @media (min-width: 769px) {
-    /* Stay in the layout when "hidden" so there is something to animate. */
     #right-panel,
     body.citations-hidden #right-panel {
         display: block;
@@ -1851,8 +1579,7 @@ body.querying .brand-mark {
 }
 
 
-
-/* 18. Bigger tap area on touch screens
+/* 14. Touch screens: bigger tap area
    The two header buttons are only about 33px tall, under the 44px that phone
    guidelines recommend. This grows the area that responds to a tap, not the
    buttons themselves, so the header keeps its height.
@@ -1873,13 +1600,129 @@ body.querying .brand-mark {
 }
 
 
-/* Short screens, such as a phone on its side: every pixel of height counts,
-   so the header and the padding get tighter and the tagline goes. */
-@media (max-height: 520px) {
-    header {
-        padding-block: 0.4rem;
+/* 15. Phones (max-width: 768px)
+   One panel at a time, smaller text and tighter spacing, so more of the
+   screen shows the conversation.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+    html {
+        font-size: 14px; /* every rem-based size scales from this */
     }
 
+    body {
+        font-size: 15px;
+    }
+
+    /* Header: title and buttons share a row when they fit; on narrow phones
+       the buttons drop to a second row, right-aligned, instead of squashing. */
+    header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    header h1 {
+        font-size: 1.45rem;
+        white-space: nowrap;
+    }
+
+    .brand-mark {
+        width: 2.2rem;
+        height: 2.2rem;
+        font-size: 1.25rem;
+    }
+
+    .header-actions {
+        gap: 0.5rem;
+        margin-left: auto;
+    }
+
+    #sector-summary {
+        padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
+    }
+
+    #toggle-citations {
+        white-space: nowrap;
+    }
+
+    .sector-panel {
+        right: 1rem;
+    }
+
+    /* Panels stack, and only one shows at a time. The citations-hidden class
+       hides the right panel (section 4); its absence hides the left one, so
+       the button swaps between them. */
+    main {
+        flex-direction: column;
+        padding: 0.5rem;
+    }
+
+    #left-panel,
+    #right-panel {
+        padding: 0.75rem;
+    }
+
+    #left-panel {
+        gap: 0.5rem;
+        animation: panel-in-left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body:not(.citations-hidden) #left-panel {
+        display: none;
+    }
+
+    /* Full-width question box forces the buttons onto their own row,
+       where flex: 1 splits the width evenly between them. */
+    #prompt-form {
+        flex-wrap: wrap;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    #prompt-input {
+        flex: 1 0 100%;
+        padding: 0.5rem 0.75rem;
+    }
+
+    #prompt-form button {
+        flex: 1;
+        padding: 0.5rem 1rem;
+    }
+
+    .disclaimer {
+        margin-top: -0.25rem;
+        font-size: 0.75rem; /* 0.75 x 14px = 10.5px */
+    }
+
+    .user-turn {
+        max-width: 92%;
+    }
+
+    .assistant-turn {
+        padding: 0.9rem 1rem;
+    }
+
+    .progress summary {
+        font-size: 0.85rem;
+    }
+
+    .progress-log {
+        max-height: 40vh;
+    }
+
+    .welcome-docs-body {
+        max-height: 45vh;
+    }
+}
+
+
+/* 16. Short screens (max-height: 520px), such as a phone on its side
+   Every pixel of height counts, so the header and welcome screen get
+   tighter. On a phone the spacing in section 15 already applies.
+   ========================================================================== */
+
+@media (max-height: 520px) {
     .brand-tag {
         display: none;
     }
@@ -1895,6 +1738,20 @@ body.querying .brand-mark {
         border-radius: 0.7rem;
     }
 
+    .welcome {
+        padding-top: 0;
+    }
+
+    .welcome-kicker {
+        display: none;
+    }
+}
+
+@media (max-height: 520px) and (min-width: 769px) {
+    header {
+        padding-block: 0.4rem;
+    }
+
     main {
         padding: 0.6rem var(--gap);
     }
@@ -1907,75 +1764,55 @@ body.querying .brand-mark {
     #left-panel {
         gap: 0.6rem;
     }
+}
 
-    .welcome {
-        padding-top: 0;
+
+/* 17. Narrow phones (max-width: 480px)
+   ========================================================================== */
+
+@media (max-width: 480px) {
+    .brand-tag {
+        display: none;
     }
 
-    .welcome-kicker {
+    /* the hint would wrap; the arrow already says "open me" */
+    .welcome-docs-hint {
         display: none;
     }
 }
 
 
-/* 19. Citation links
-   A citation with a source is an <a>, so the whole card is clickable, tabbable
-   and opens in a new tab. One without is a plain <div> with the same look.
+/* 18. Reduced motion
+   Anyone who has asked their device for less movement gets none of the
+   animation above. (Near-zero rather than zero, so things still end up in
+   their final state.) The running progress line also drops its colour sweep.
    ========================================================================== */
 
-a.citation-card {
-    position: relative;
-    display: block;
-    color: inherit;
-    text-decoration: none;
-    cursor: pointer;
-}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
 
-/* the arrow says "this leaves the page" */
-a.citation-card::after {
-    content: "↗";
-    position: absolute;
-    top: 0.65rem;
-    right: 0.9rem;
-    font-size: 1rem;
-    line-height: 1;
-    color: var(--overlay0);
-    transition: color 0.2s var(--ease), transform 0.2s var(--ease);
-}
+    .progress::details-content,
+    .progress summary,
+    .progress summary::after,
+    .progress-log li {
+        transition: none;
+        animation: none;
+    }
 
-a.citation-card:focus-visible {
-    outline: 2px solid var(--blue);
-    outline-offset: 2px;
-}
+    .progress.running .progress-dot {
+        animation: none;
+    }
 
-a.citation-card:hover::after,
-a.citation-card:focus-visible::after {
-    color: var(--blue);
-    transform: translate(2px, -2px);
-}
-
-.citation-doc {
-    display: block;
-    padding-right: 1.6rem; /* keeps long names clear of the arrow */
-    font-weight: 700;
-    line-height: 1.35;
-    color: var(--text);
-}
-
-.citation-trail {
-    margin: 0.25rem 0 0.6rem;
-    font-size: 0.8rem;
-    line-height: 1.45;
-}
-
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+    .progress.running .progress-label {
+        animation: none;
+        background: none;
+        color: var(--green);
+    }
 }
